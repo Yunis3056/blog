@@ -15,11 +15,12 @@ function isSafeUrl(url: string) {
 
 function renderInline(markdown: string) {
   return escapeHtml(markdown)
-    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, url) => {
+    .replace(/!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)/g, (_, alt, url, title) => {
       if (!isSafeUrl(url)) return '';
-      return `<img src="${escapeAttribute(url)}" alt="${escapeAttribute(alt)}" />`;
+      const titleAttribute = title ? ` title="${escapeAttribute(title)}"` : '';
+      return `<img src="${escapeAttribute(url)}" alt="${escapeAttribute(alt)}"${titleAttribute} />`;
     })
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, url) => {
+    .replace(/\[([^\]]+)\]\((\S+?)(?:\s+"([^"]*)")?\)/g, (_, text, url) => {
       if (!isSafeUrl(url)) return text;
       return `<a href="${escapeAttribute(url)}">${text}</a>`;
     })

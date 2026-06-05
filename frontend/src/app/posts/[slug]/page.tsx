@@ -59,6 +59,15 @@ export default async function PostDetailPage({
               </Link>
             ))}
           </div>
+          {post.coverImage && (
+            <div className="mt-8 overflow-hidden rounded border border-border bg-secondary">
+              <img
+                src={post.coverImage}
+                alt={post.title}
+                className="aspect-video w-full object-cover"
+              />
+            </div>
+          )}
         </header>
 
         <div

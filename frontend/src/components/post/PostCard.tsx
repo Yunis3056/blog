@@ -6,6 +6,18 @@ export function PostCard({ post }: { post: Post }) {
 
   return (
     <article className="border-b border-border py-6 last:border-b-0">
+      {post.coverImage && (
+        <Link
+          href={`/posts/${post.slug}`}
+          className="mb-5 block overflow-hidden rounded border border-border bg-secondary"
+        >
+          <img
+            src={post.coverImage}
+            alt={post.title}
+            className="aspect-video w-full object-cover transition duration-200 hover:scale-[1.01]"
+          />
+        </Link>
+      )}
       <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         <time dateTime={publishedAt}>
           {new Date(publishedAt).toLocaleDateString('zh-CN')}
