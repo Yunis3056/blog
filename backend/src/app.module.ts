@@ -9,6 +9,7 @@ import { TagsModule } from './modules/tags/tags.module';
 import { MediaModule } from './modules/media/media.module';
 import { RssModule } from './modules/rss/rss.module';
 import { SitemapModule } from './modules/sitemap/sitemap.module';
+import { SiteConfigModule } from './modules/config/config.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { SitemapModule } from './modules/sitemap/sitemap.module';
     MediaModule,
     RssModule,
     SitemapModule,
+    SiteConfigModule,
   ],
 })
 export class AppModule {}

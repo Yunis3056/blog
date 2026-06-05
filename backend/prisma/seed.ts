@@ -164,19 +164,32 @@ console.log(greet('World'));
   const siteConfigSeeds = [
     { key: 'site_name', value: process.env.SITE_NAME || '个人博客' },
     { key: 'site_description', value: process.env.SITE_DESCRIPTION || '一个个人技术博客' },
-    { key: 'site_url', value: process.env.SITE_URL || 'http://localhost:3000' },
+    { key: 'site_url', value: process.env.SITE_URL || 'http://localhost' },
+    { key: 'giscus_repo', value: process.env.NEXT_PUBLIC_GISCUS_REPO || '' },
+    { key: 'giscus_repo_id', value: process.env.NEXT_PUBLIC_GISCUS_REPO_ID || '' },
+    { key: 'giscus_category', value: process.env.NEXT_PUBLIC_GISCUS_CATEGORY || 'Announcements' },
+    { key: 'giscus_category_id', value: process.env.NEXT_PUBLIC_GISCUS_CATEGORY_ID || '' },
   ];
 
   await Promise.all(
-    siteConfigSeeds.map((config) =>
-      prisma.siteConfig.upsert({
+    siteConfigSeeds.map(async (config) => {
+      const existing = await prisma.siteConfig.findUnique({
         where: { key: config.key },
-        update: {
-          value: config.value,
-        },
-        create: config,
-      }),
-    ),
+      });
+
+      if (!existing) {
+        return prisma.siteConfig.create({ data: config });
+      }
+
+      if (!existing.value && config.value) {
+        return prisma.siteConfig.update({
+          where: { key: config.key },
+          data: { value: config.value },
+        });
+      }
+
+      return existing;
+    }),
   );
 
   console.log(`✅ 站点配置已同步: ${siteConfigSeeds.length} 项`);

@@ -12,6 +12,7 @@ const navItems = [
   { href: '/admin/categories', label: '分类' },
   { href: '/admin/tags', label: '标签' },
   { href: '/admin/media', label: '媒体' },
+  { href: '/admin/settings', label: '设置' },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {

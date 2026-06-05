@@ -1,5 +1,5 @@
 import { fetchApi } from '@/lib/server-api';
-import { absoluteUrl } from '@/lib/site';
+import { absoluteUrlForSite, getSiteConfig, SITE_URL } from '@/lib/site';
 import type { Category, PaginatedResponse, Post, Tag } from '@/types';
 
 export const dynamic = 'force-dynamic';
@@ -30,9 +30,9 @@ function escapeXml(value: string | number | null | undefined) {
   });
 }
 
-function renderUrl(entry: SitemapEntry) {
+function renderUrl(siteUrl: string, entry: SitemapEntry) {
   return `  <url>
-    <loc>${escapeXml(absoluteUrl(entry.path))}</loc>${entry.lastmod ? `
+    <loc>${escapeXml(absoluteUrlForSite(siteUrl, entry.path))}</loc>${entry.lastmod ? `
     <lastmod>${escapeXml(new Date(entry.lastmod).toISOString())}</lastmod>` : ''}${entry.changefreq ? `
     <changefreq>${entry.changefreq}</changefreq>` : ''}${entry.priority ? `
     <priority>${entry.priority}</priority>` : ''}
@@ -40,7 +40,8 @@ function renderUrl(entry: SitemapEntry) {
 }
 
 export async function GET() {
-  const [posts, categories, tags] = await Promise.all([
+  const [siteConfig, posts, categories, tags] = await Promise.all([
+    getSiteConfig(),
     fetchApi<PaginatedResponse<Post>>('/posts?page=1&pageSize=50').catch(() => ({
       items: [],
       pagination: { page: 1, pageSize: 50, total: 0, totalPages: 0 },
@@ -48,6 +49,7 @@ export async function GET() {
     fetchApi<Category[]>('/categories').catch(() => []),
     fetchApi<Tag[]>('/tags').catch(() => []),
   ]);
+  const siteUrl = siteConfig.site_url || SITE_URL;
 
   const entries: SitemapEntry[] = [
     { path: '/', changefreq: 'daily', priority: '1.0' },
@@ -75,7 +77,7 @@ export async function GET() {
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${entries.map(renderUrl).join('\n')}
+${entries.map((entry) => renderUrl(siteUrl, entry)).join('\n')}
 </urlset>`;
 
   return new Response(sitemap, {

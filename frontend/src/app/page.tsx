@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import { PostCard } from '@/components/post/PostCard';
 import { fetchApi } from '@/lib/server-api';
-import { SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
+import { getSiteConfig } from '@/lib/site';
 import type { Category, PaginatedResponse, Post, Tag } from '@/types';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const [posts, categories, tags] = await Promise.all([
+  const [siteConfig, posts, categories, tags] = await Promise.all([
+    getSiteConfig(),
     fetchApi<PaginatedResponse<Post>>('/posts?page=1&pageSize=10').catch(() => ({
       items: [],
       pagination: { page: 1, pageSize: 10, total: 0, totalPages: 0 },
@@ -21,9 +22,9 @@ export default async function Home() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 lg:grid-cols-[1fr_280px]">
         <section>
           <div className="mb-8 border-b border-border pb-6">
-            <h1 className="text-4xl font-bold">{SITE_NAME}</h1>
+            <h1 className="text-4xl font-bold">{siteConfig.site_name}</h1>
             <p className="mt-3 text-muted-foreground">
-              {SITE_DESCRIPTION}
+              {siteConfig.site_description}
             </p>
             <form className="mt-6 flex flex-col gap-3 sm:flex-row" action="/search">
               <input

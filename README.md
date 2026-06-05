@@ -196,7 +196,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 1. 访问 [giscus.app](https://giscus.app/)
 2. 配置你的 GitHub 仓库
 3. 获取配置参数
-4. 更新 `.env` 中的 `NEXT_PUBLIC_GISCUS_*` 变量
+4. 登录后台，在“站点设置”中填写仓库、仓库 ID、分类和分类 ID
+5. `.env` 中的 `NEXT_PUBLIC_GISCUS_*` 变量仅用于首次部署种子数据和构建兜底
 
 ## 📊 数据备份
 

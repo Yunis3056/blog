@@ -103,3 +103,13 @@ export interface MediaItem {
   alt?: string;
   createdAt: string;
 }
+
+export interface SiteConfig {
+  site_name: string;
+  site_description: string;
+  site_url: string;
+  giscus_repo?: string;
+  giscus_repo_id?: string;
+  giscus_category?: string;
+  giscus_category_id?: string;
+}

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { ThemeToggle } from './ThemeToggle';
 
 const navItems = [
@@ -15,6 +16,18 @@ const siteName = process.env.NEXT_PUBLIC_SITE_NAME || '个人博客';
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const [resolvedSiteName, setResolvedSiteName] = useState(siteName);
+
+  useEffect(() => {
+    fetch('/api/config')
+      .then((response) => response.json())
+      .then((payload) => {
+        if (payload?.success && payload.data?.site_name) {
+          setResolvedSiteName(payload.data.site_name);
+        }
+      })
+      .catch(() => undefined);
+  }, []);
 
   if (pathname === '/login' || pathname.startsWith('/admin')) {
     return null;
@@ -24,7 +37,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
       <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <Link href="/" className="text-base font-semibold">
-          {siteName}
+          {resolvedSiteName}
         </Link>
         <div className="flex items-center gap-2">
           <nav className="flex flex-wrap items-center gap-1 text-sm">

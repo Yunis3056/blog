@@ -1,21 +1,21 @@
 import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { PostStatus } from '@prisma/client';
 import { absoluteSiteUrl, escapeXml, normalizeSiteUrl } from '../../common/utils/xml';
 import { PrismaService } from '../../prisma/prisma.service';
+import { SiteConfigService } from '../config/config.service';
 
 @Injectable()
 export class RssService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly configService: ConfigService,
+    private readonly siteConfigService: SiteConfigService,
   ) {}
 
   async generate() {
-    const siteName = this.configService.get<string>('SITE_NAME') || '个人博客';
-    const siteDescription =
-      this.configService.get<string>('SITE_DESCRIPTION') || '一个个人技术博客';
-    const siteUrl = normalizeSiteUrl(this.configService.get<string>('SITE_URL'));
+    const siteConfig = await this.siteConfigService.findPublic();
+    const siteName = siteConfig.site_name;
+    const siteDescription = siteConfig.site_description;
+    const siteUrl = normalizeSiteUrl(siteConfig.site_url);
 
     const posts = await this.prisma.post.findMany({
       where: {

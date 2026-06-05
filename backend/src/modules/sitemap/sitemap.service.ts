@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { PostStatus } from '@prisma/client';
 import { absoluteSiteUrl, escapeXml, normalizeSiteUrl } from '../../common/utils/xml';
 import { PrismaService } from '../../prisma/prisma.service';
+import { SiteConfigService } from '../config/config.service';
 
 type SitemapEntry = {
   path: string;
@@ -15,11 +15,12 @@ type SitemapEntry = {
 export class SitemapService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly configService: ConfigService,
+    private readonly siteConfigService: SiteConfigService,
   ) {}
 
   async generate() {
-    const siteUrl = normalizeSiteUrl(this.configService.get<string>('SITE_URL'));
+    const siteConfig = await this.siteConfigService.findPublic();
+    const siteUrl = normalizeSiteUrl(siteConfig.site_url);
     const [posts, categories, tags] = await this.prisma.$transaction([
       this.prisma.post.findMany({
         where: {

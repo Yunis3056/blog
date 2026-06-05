@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
+import { absoluteUrl, getSiteConfig, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: '关于',
@@ -10,14 +10,16 @@ export const metadata: Metadata = {
   },
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const siteConfig = await getSiteConfig();
+
   return (
     <main className="min-h-screen bg-background">
       <div className="mx-auto max-w-3xl px-4 py-10">
         <header className="border-b border-border pb-6">
           <h1 className="text-3xl font-bold">关于</h1>
           <p className="mt-3 text-lg leading-8 text-muted-foreground">
-            {SITE_DESCRIPTION}
+            {siteConfig.site_description || SITE_DESCRIPTION}
           </p>
         </header>
 

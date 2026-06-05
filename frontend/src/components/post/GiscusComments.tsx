@@ -1,21 +1,36 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import type { SiteConfig } from '@/types';
 
 const repo = process.env.NEXT_PUBLIC_GISCUS_REPO;
 const repoId = process.env.NEXT_PUBLIC_GISCUS_REPO_ID;
 const category = process.env.NEXT_PUBLIC_GISCUS_CATEGORY;
 const categoryId = process.env.NEXT_PUBLIC_GISCUS_CATEGORY_ID;
 
-function isConfigured() {
+type GiscusConfig = Pick<
+  SiteConfig,
+  'giscus_repo' | 'giscus_repo_id' | 'giscus_category' | 'giscus_category_id'
+>;
+
+function resolveConfig(config?: GiscusConfig) {
+  return {
+    repo: config?.giscus_repo || repo || '',
+    repoId: config?.giscus_repo_id || repoId || '',
+    category: config?.giscus_category || category || '',
+    categoryId: config?.giscus_category_id || categoryId || '',
+  };
+}
+
+function isConfigured(config: ReturnType<typeof resolveConfig>) {
   return Boolean(
-    repo &&
-      repoId &&
-      category &&
-      categoryId &&
-      repo !== 'username/repo' &&
-      repoId !== 'your_repo_id' &&
-      categoryId !== 'your_category_id',
+    config.repo &&
+      config.repoId &&
+      config.category &&
+      config.categoryId &&
+      config.repo !== 'username/repo' &&
+      config.repoId !== 'your_repo_id' &&
+      config.categoryId !== 'your_category_id',
   );
 }
 
@@ -37,12 +52,14 @@ function updateGiscusTheme() {
   );
 }
 
-export function GiscusComments() {
+export function GiscusComments({ config }: { config?: GiscusConfig }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const giscusConfig = resolveConfig(config);
+  const enabled = isConfigured(giscusConfig);
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container || !isConfigured()) return undefined;
+    if (!container || !enabled) return undefined;
 
     container.innerHTML = '';
 
@@ -50,10 +67,10 @@ export function GiscusComments() {
     script.src = 'https://giscus.app/client.js';
     script.async = true;
     script.crossOrigin = 'anonymous';
-    script.setAttribute('data-repo', repo || '');
-    script.setAttribute('data-repo-id', repoId || '');
-    script.setAttribute('data-category', category || '');
-    script.setAttribute('data-category-id', categoryId || '');
+    script.setAttribute('data-repo', giscusConfig.repo);
+    script.setAttribute('data-repo-id', giscusConfig.repoId);
+    script.setAttribute('data-category', giscusConfig.category);
+    script.setAttribute('data-category-id', giscusConfig.categoryId);
     script.setAttribute('data-mapping', 'pathname');
     script.setAttribute('data-strict', '0');
     script.setAttribute('data-reactions-enabled', '1');
@@ -76,9 +93,15 @@ export function GiscusComments() {
       window.removeEventListener('theme-change', updateGiscusTheme);
       container.innerHTML = '';
     };
-  }, []);
+  }, [
+    enabled,
+    giscusConfig.repo,
+    giscusConfig.repoId,
+    giscusConfig.category,
+    giscusConfig.categoryId,
+  ]);
 
-  if (!isConfigured()) {
+  if (!enabled) {
     return null;
   }
 

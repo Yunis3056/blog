@@ -1,5 +1,11 @@
 import { fetchApi } from '@/lib/server-api';
-import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
+import {
+  absoluteUrlForSite,
+  getSiteConfig,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+} from '@/lib/site';
 import type { PaginatedResponse, Post } from '@/types';
 
 export const dynamic = 'force-dynamic';
@@ -33,16 +39,22 @@ function stripMarkdown(value: string) {
 }
 
 export async function GET() {
-  const posts = await fetchApi<PaginatedResponse<Post>>(
+  const [siteConfig, posts] = await Promise.all([
+    getSiteConfig(),
+    fetchApi<PaginatedResponse<Post>>(
     '/posts?page=1&pageSize=20',
-  ).catch(() => ({
-    items: [],
-    pagination: { page: 1, pageSize: 20, total: 0, totalPages: 0 },
-  }));
+    ).catch(() => ({
+      items: [],
+      pagination: { page: 1, pageSize: 20, total: 0, totalPages: 0 },
+    })),
+  ]);
+  const siteName = siteConfig.site_name || SITE_NAME;
+  const siteDescription = siteConfig.site_description || SITE_DESCRIPTION;
+  const siteUrl = siteConfig.site_url || SITE_URL;
 
   const items = posts.items
     .map((post) => {
-      const url = absoluteUrl(`/posts/${post.slug}`);
+      const url = absoluteUrlForSite(siteUrl, `/posts/${post.slug}`);
       const publishedAt = post.publishedAt || post.createdAt;
       const description = post.excerpt || stripMarkdown(post.content).slice(0, 240);
 
@@ -53,7 +65,7 @@ export async function GET() {
       <guid isPermaLink="true">${escapeXml(url)}</guid>
       <description>${escapeXml(description)}</description>
       <pubDate>${new Date(publishedAt).toUTCString()}</pubDate>
-      <author>${escapeXml(post.author?.email || '')} (${escapeXml(post.author?.username || SITE_NAME)})</author>
+      <author>${escapeXml(post.author?.email || '')} (${escapeXml(post.author?.username || siteName)})</author>
     </item>`;
     })
     .join('');
@@ -61,11 +73,11 @@ export async function GET() {
   const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${escapeXml(SITE_NAME)}</title>
-    <link>${escapeXml(SITE_URL)}</link>
-    <description>${escapeXml(SITE_DESCRIPTION)}</description>
+    <title>${escapeXml(siteName)}</title>
+    <link>${escapeXml(siteUrl)}</link>
+    <description>${escapeXml(siteDescription)}</description>
     <language>zh-CN</language>
-    <atom:link href="${escapeXml(absoluteUrl('/rss.xml'))}" rel="self" type="application/rss+xml" />
+    <atom:link href="${escapeXml(absoluteUrlForSite(siteUrl, '/rss.xml'))}" rel="self" type="application/rss+xml" />
 ${items}
   </channel>
 </rss>`;

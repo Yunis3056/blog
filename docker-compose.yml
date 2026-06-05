@@ -44,6 +44,10 @@ services:
       SITE_NAME: ${SITE_NAME:-个人博客}
       SITE_DESCRIPTION: ${SITE_DESCRIPTION:-一个个人技术博客}
       SITE_URL: ${SITE_URL:-http://localhost}
+      NEXT_PUBLIC_GISCUS_REPO: ${NEXT_PUBLIC_GISCUS_REPO:-}
+      NEXT_PUBLIC_GISCUS_REPO_ID: ${NEXT_PUBLIC_GISCUS_REPO_ID:-}
+      NEXT_PUBLIC_GISCUS_CATEGORY: ${NEXT_PUBLIC_GISCUS_CATEGORY:-Announcements}
+      NEXT_PUBLIC_GISCUS_CATEGORY_ID: ${NEXT_PUBLIC_GISCUS_CATEGORY_ID:-}
     volumes:
       - ./backend/uploads:/app/uploads
       - ./backend/logs:/app/logs

@@ -1,7 +1,17 @@
 import { Controller, Post, Body, Get, UseGuards, Request, HttpCode, HttpStatus } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth, ApiBody } from '@nestjs/swagger';
+import { IsString, MinLength } from 'class-validator';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+
+class UpdatePasswordDto {
+  @IsString()
+  old_password: string;
+
+  @IsString()
+  @MinLength(8)
+  new_password: string;
+}
 
 @ApiTags('认证')
 @Controller('auth')
@@ -76,7 +86,7 @@ export class AuthController {
   })
   async updatePassword(
     @Request() req,
-    @Body() body: { old_password: string; new_password: string },
+    @Body() body: UpdatePasswordDto,
   ) {
     return {
       success: true,

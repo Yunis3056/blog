@@ -5,8 +5,9 @@ import { GiscusComments } from '@/components/post/GiscusComments';
 import { renderMarkdown } from '@/lib/markdown';
 import { fetchApi } from '@/lib/server-api';
 import {
-  absoluteImageUrl,
-  absoluteUrl,
+  absoluteImageUrlForSite,
+  absoluteUrlForSite,
+  getSiteConfig,
   SITE_DESCRIPTION,
   SITE_NAME,
 } from '@/lib/site';
@@ -20,7 +21,10 @@ export async function generateMetadata({
   params,
 }: PostDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const post = await fetchApi<Post>(`/posts/${slug}`).catch(() => null);
+  const [siteConfig, post] = await Promise.all([
+    getSiteConfig(),
+    fetchApi<Post>(`/posts/${slug}`).catch(() => null),
+  ]);
 
   if (!post) {
     return {
@@ -31,9 +35,12 @@ export async function generateMetadata({
     };
   }
 
-  const description = post.excerpt || SITE_DESCRIPTION;
-  const coverImage = absoluteImageUrl(post.coverImage);
-  const postUrl = absoluteUrl(`/posts/${post.slug}`);
+  const siteName = siteConfig.site_name || SITE_NAME;
+  const siteDescription = siteConfig.site_description || SITE_DESCRIPTION;
+  const siteUrl = siteConfig.site_url;
+  const description = post.excerpt || siteDescription;
+  const coverImage = absoluteImageUrlForSite(siteUrl, post.coverImage);
+  const postUrl = absoluteUrlForSite(siteUrl, `/posts/${post.slug}`);
 
   return {
     title: post.title,
@@ -46,10 +53,10 @@ export async function generateMetadata({
       title: post.title,
       description,
       url: postUrl,
-      siteName: SITE_NAME,
+      siteName,
       publishedTime: post.publishedAt || post.createdAt,
       modifiedTime: post.updatedAt,
-      authors: [post.author?.username || SITE_NAME],
+      authors: [post.author?.username || siteName],
       tags: post.tags.map((tag) => tag.name),
       images: coverImage ? [coverImage] : undefined,
     },
@@ -66,7 +73,10 @@ export default async function PostDetailPage({
   params,
 }: PostDetailPageProps) {
   const { slug } = await params;
-  const post = await fetchApi<Post>(`/posts/${slug}`).catch(() => null);
+  const [siteConfig, post] = await Promise.all([
+    getSiteConfig(),
+    fetchApi<Post>(`/posts/${slug}`).catch(() => null),
+  ]);
 
   if (!post) {
     notFound();
@@ -74,23 +84,26 @@ export default async function PostDetailPage({
 
   const publishedAt = post.publishedAt || post.createdAt;
   await fetchApi(`/posts/${post.id}/view`, { method: 'POST' }).catch(() => null);
-  const coverImage = absoluteImageUrl(post.coverImage);
-  const postUrl = absoluteUrl(`/posts/${post.slug}`);
+  const siteName = siteConfig.site_name || SITE_NAME;
+  const siteDescription = siteConfig.site_description || SITE_DESCRIPTION;
+  const siteUrl = siteConfig.site_url;
+  const coverImage = absoluteImageUrlForSite(siteUrl, post.coverImage);
+  const postUrl = absoluteUrlForSite(siteUrl, `/posts/${post.slug}`);
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: post.title,
-    description: post.excerpt || SITE_DESCRIPTION,
+    description: post.excerpt || siteDescription,
     datePublished: publishedAt,
     dateModified: post.updatedAt,
     mainEntityOfPage: postUrl,
     author: {
       '@type': 'Person',
-      name: post.author?.username || SITE_NAME,
+      name: post.author?.username || siteName,
     },
     publisher: {
       '@type': 'Organization',
-      name: SITE_NAME,
+      name: siteName,
     },
     image: coverImage ? [coverImage] : undefined,
     keywords: post.tags.map((tag) => tag.name).join(', '),
@@ -159,7 +172,7 @@ export default async function PostDetailPage({
           className="prose mt-8 max-w-none dark:prose-invert"
           dangerouslySetInnerHTML={{ __html: renderMarkdown(post.content) }}
         />
-        <GiscusComments />
+        <GiscusComments config={siteConfig} />
       </article>
     </main>
   );
