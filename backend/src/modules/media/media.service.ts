@@ -14,6 +14,20 @@ import { QueryMediaDto } from './dto/query-media.dto';
 const uploadsDir = join(process.cwd(), 'uploads');
 const thumbnailsDir = join(uploadsDir, 'thumbnails');
 
+function countCjk(value: string) {
+  return (value.match(/[\u4e00-\u9fff]/g) || []).length;
+}
+
+function normalizeOriginalName(originalName: string) {
+  const decoded = Buffer.from(originalName, 'latin1').toString('utf8');
+
+  if (decoded.includes('�')) {
+    return originalName;
+  }
+
+  return countCjk(decoded) > countCjk(originalName) ? decoded : originalName;
+}
+
 @Injectable()
 export class MediaService {
   constructor(private prisma: PrismaService) {}
@@ -32,7 +46,10 @@ export class MediaService {
     ]);
 
     return {
-      items,
+      items: items.map((item) => ({
+        ...item,
+        originalName: normalizeOriginalName(item.originalName),
+      })),
       pagination: {
         page,
         pageSize,
@@ -75,7 +92,8 @@ export class MediaService {
 
     await mkdir(thumbnailsDir, { recursive: true });
 
-    const nameWithoutExt = file.originalname.replace(/\.[^.]+$/, '');
+    const originalName = normalizeOriginalName(file.originalname);
+    const nameWithoutExt = originalName.replace(/\.[^.]+$/, '');
     const safeName = slugify(nameWithoutExt);
     const filename = `${Date.now()}-${randomUUID()}-${safeName}.webp`;
     const outputPath = join(uploadsDir, filename);
@@ -120,7 +138,7 @@ export class MediaService {
     return this.prisma.media.create({
       data: {
         filename,
-        originalName: file.originalname,
+        originalName,
         path: `uploads/${filename}`,
         url: `/uploads/${filename}`,
         mimeType: 'image/webp',
