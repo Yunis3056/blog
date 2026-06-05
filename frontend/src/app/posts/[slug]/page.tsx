@@ -159,7 +159,7 @@ export default async function PostDetailPage({
           className="prose mt-8 max-w-none dark:prose-invert"
           dangerouslySetInnerHTML={{ __html: renderMarkdown(post.content) }}
         />
-        <GiscusComments term={post.slug} />
+        <GiscusComments />
       </article>
     </main>
   );

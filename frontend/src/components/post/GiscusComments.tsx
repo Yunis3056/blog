@@ -37,7 +37,7 @@ function updateGiscusTheme() {
   );
 }
 
-export function GiscusComments({ term }: { term: string }) {
+export function GiscusComments() {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -54,9 +54,8 @@ export function GiscusComments({ term }: { term: string }) {
     script.setAttribute('data-repo-id', repoId || '');
     script.setAttribute('data-category', category || '');
     script.setAttribute('data-category-id', categoryId || '');
-    script.setAttribute('data-mapping', 'specific');
-    script.setAttribute('data-term', term);
-    script.setAttribute('data-strict', '1');
+    script.setAttribute('data-mapping', 'pathname');
+    script.setAttribute('data-strict', '0');
     script.setAttribute('data-reactions-enabled', '1');
     script.setAttribute('data-emit-metadata', '0');
     script.setAttribute('data-input-position', 'bottom');
@@ -77,7 +76,7 @@ export function GiscusComments({ term }: { term: string }) {
       window.removeEventListener('theme-change', updateGiscusTheme);
       container.innerHTML = '';
     };
-  }, [term]);
+  }, []);
 
   if (!isConfigured()) {
     return null;
