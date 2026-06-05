@@ -13,15 +13,44 @@ function isSafeUrl(url: string) {
   return /^(https?:\/\/|\/(?!\/)|#)/i.test(url);
 }
 
-function renderInline(markdown: string) {
+function renderTextInline(markdown: string) {
   return escapeHtml(markdown)
-    .replace(/!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)/g, '')
-    .replace(/\[([^\]]+)\]\((\S+?)(?:\s+"([^"]*)")?\)/g, (_, text, url) => {
-      if (!isSafeUrl(url)) return text;
-      return `<a href="${escapeAttribute(url)}">${text}</a>`;
-    })
     .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
     .replace(/`([^`]+)`/g, '<code>$1</code>');
+}
+
+function renderInline(markdown: string) {
+  const output: string[] = [];
+  const tokenPattern = /(!?)\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = tokenPattern.exec(markdown)) !== null) {
+    const [raw, marker, text, url, title] = match;
+    const isImage = marker === '!';
+
+    output.push(renderTextInline(markdown.slice(lastIndex, match.index)));
+
+    if (!isSafeUrl(url)) {
+      output.push(renderTextInline(text));
+    } else if (isImage) {
+      const titleAttribute = title
+        ? ` title="${escapeAttribute(title)}"`
+        : '';
+      output.push(
+        `<img src="${escapeAttribute(url)}" alt="${escapeAttribute(text)}"${titleAttribute} loading="lazy" decoding="async" />`,
+      );
+    } else {
+      output.push(
+        `<a href="${escapeAttribute(url)}">${renderTextInline(text)}</a>`,
+      );
+    }
+
+    lastIndex = match.index + raw.length;
+  }
+
+  output.push(renderTextInline(markdown.slice(lastIndex)));
+  return output.join('');
 }
 
 function renderTextBlock(markdown: string) {
@@ -36,10 +65,6 @@ function renderTextBlock(markdown: string) {
   };
 
   for (const line of markdown.split('\n')) {
-    if (/^!\[[^\]]*\]\(\S+?(?:\s+"[^"]*")?\)$/.test(line.trim())) {
-      continue;
-    }
-
     if (line.startsWith('- ')) {
       if (!inList) {
         output.push('<ul>');

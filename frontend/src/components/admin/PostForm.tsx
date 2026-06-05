@@ -154,6 +154,9 @@ export function PostForm({ post }: { post?: Post }) {
               className="w-full rounded border border-input bg-background px-3 py-2 text-sm"
               placeholder="/uploads/example.webp"
             />
+            <p className="mt-2 text-xs leading-5 text-muted-foreground">
+              仅用于列表卡片和分享预览；正文图片请在编辑器中上传并插入到对应位置。
+            </p>
           </div>
 
           <div className="rounded border border-border bg-white p-4 dark:bg-gray-800">

@@ -155,17 +155,6 @@ export default async function PostDetailPage({
               </Link>
             ))}
           </div>
-          {post.coverImage && (
-            <div className="mt-6 w-56 overflow-hidden rounded border border-border bg-secondary sm:w-72">
-              <img
-                src={post.coverImage}
-                alt={post.title}
-                loading="lazy"
-                decoding="async"
-                className="h-32 w-full object-cover sm:h-40"
-              />
-            </div>
-          )}
         </header>
 
         <div
