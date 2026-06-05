@@ -3,6 +3,9 @@ set -e
 
 echo "🚀 开始启动博客系统..."
 
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+cd "$SCRIPT_DIR"
+
 COMPOSE_CMD=""
 
 # 检查 Docker
@@ -29,10 +32,7 @@ if [ ! -f .env ]; then
 fi
 
 echo "📁 准备持久化目录..."
-mkdir -p backend/uploads backend/logs backups
-
-echo "🛑 停止旧容器（不会删除数据卷）..."
-$COMPOSE_CMD down --remove-orphans
+mkdir -p backend/uploads backend/logs backups nginx/logs nginx/certbot/www nginx/certbot/conf
 
 # 构建并启动服务
 echo "🔨 构建并启动服务..."
@@ -63,6 +63,7 @@ echo "   一条命令部署：docker compose up -d --build"
 echo "   查看日志：docker compose logs -f"
 echo "   停止服务：docker compose down"
 echo "   重启服务：docker compose restart"
+echo "   手动备份：scripts/backup.sh"
 echo "   数据库卷：postgres_data"
 echo "   上传目录：./backend/uploads"
 echo "   日志目录：./backend/logs"

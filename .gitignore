@@ -56,6 +56,14 @@ backend/logs/*
 !backups/
 backups/*
 !backups/.gitkeep
+!nginx/logs/
+nginx/logs/*
+!nginx/logs/.gitkeep
+!nginx/certbot/
+nginx/certbot/conf/*
+nginx/certbot/www/*
+!nginx/certbot/conf/.gitkeep
+!nginx/certbot/www/.gitkeep
 
 # Docker
 docker-compose.override.yml

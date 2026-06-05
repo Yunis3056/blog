@@ -18,6 +18,11 @@ services:
       retries: 5
     networks:
       - blog_network
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   # NestJS 后端
   backend:
@@ -57,6 +62,11 @@ services:
     restart: unless-stopped
     networks:
       - blog_network
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
 
   # Next.js 前端
   frontend:
@@ -98,6 +108,11 @@ services:
     restart: unless-stopped
     networks:
       - blog_network
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
 
   # Nginx 反向代理
   nginx:
@@ -107,14 +122,34 @@ services:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
       - ./backend/uploads:/var/www/uploads:ro
+      - ./nginx/certbot/www:/var/www/certbot:ro
+      - ./nginx/certbot/conf:/etc/letsencrypt:ro
+      - ./nginx/logs:/var/log/nginx
     ports:
       - "80:80"
+      - "443:443"
     depends_on:
       frontend:
         condition: service_started
       backend:
         condition: service_healthy
     restart: unless-stopped
+    networks:
+      - blog_network
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  certbot:
+    image: certbot/certbot:latest
+    container_name: blog_certbot
+    profiles:
+      - certbot
+    volumes:
+      - ./nginx/certbot/www:/var/www/certbot
+      - ./nginx/certbot/conf:/etc/letsencrypt
     networks:
       - blog_network
 

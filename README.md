@@ -7,7 +7,7 @@
 ### 前端
 - **Next.js 15+** - React 框架（App Router）
 - **TypeScript 5+** - 类型安全
-- **Tailwind CSS 4** - 样式框架
+- **Tailwind CSS 3** - 样式框架
 - **shadcn/ui** - UI 组件库
 - **ByteMD** - Markdown 编辑器
 - **Zustand** - 状态管理
@@ -15,7 +15,7 @@
 
 ### 后端
 - **NestJS 10+** - Node.js 框架
-- **Prisma 6** - ORM
+- **Prisma 5** - ORM
 - **PostgreSQL 16** - 数据库
 - **JWT** - 身份认证
 - **Swagger** - API 文档
@@ -103,6 +103,16 @@ docker compose up -d --build
 
 后端容器启动时会自动执行 `prisma migrate deploy` 和幂等种子数据。访问 http://localhost
 
+运维脚本：
+
+```bash
+scripts/deploy.sh                  # 构建并启动
+scripts/backup.sh                  # 备份 PostgreSQL 到 backups/
+scripts/restore.sh backups/xxx.gz  # 从备份恢复
+scripts/init-certbot.sh            # 首次申请 HTTPS 证书
+scripts/renew-certbot.sh           # 续期 HTTPS 证书并 reload Nginx
+```
+
 ## 📁 项目结构
 
 ```
@@ -110,7 +120,8 @@ blog/
 ├── frontend/           # Next.js 前端应用
 ├── backend/            # NestJS 后端应用
 ├── nginx/              # Nginx 配置
-├── scripts/            # 部署脚本
+├── scripts/            # 部署、备份、恢复、证书脚本
+├── docs/               # 部署和运维文档
 ├── backups/            # 数据库备份目录（持久化）
 ├── docker-compose.yml  # Docker 编排
 └── README.md
@@ -120,6 +131,8 @@ blog/
 
 详细文档请查看：
 - [实施计划](./IMPLEMENTATION_PLAN.md) - 完整的技术方案和开发计划
+- [部署手册](./docs/deployment.md) - Docker、备份、HTTPS
+- [运维手册](./docs/operations.md) - 健康检查、日志、恢复流程
 - [API 文档](http://localhost:3001/api/docs) - Swagger API 文档（启动后端后访问）
 
 ## 🔐 默认管理员账户
@@ -161,6 +174,7 @@ docker compose restart [service]   # 重启服务
 - 上传文件：`backend/uploads`
 - 后端日志：`backend/logs`
 - 备份目录：`backups`
+- Nginx 日志：`nginx/logs`
 
 ## 🔧 配置说明
 
@@ -196,7 +210,7 @@ docker compose exec -T postgres psql -U blog_user blog < backups/backup_20260605
 ```
 
 ### 自动备份
-配置 cron 任务运行 `scripts/backup.sh`
+配置 cron 任务运行 `scripts/backup.sh`，详细说明见 [部署手册](./docs/deployment.md)。
 
 ## 🤝 贡献指南
 
@@ -221,6 +235,6 @@ MIT License
 
 ---
 
-**开发状态**: 🚧 阶段 1 开发中
+**开发状态**: 🚧 阶段 4 开发中
 
 如有问题或建议，请提交 [Issue](../../issues)。
