@@ -15,11 +15,7 @@ function isSafeUrl(url: string) {
 
 function renderInline(markdown: string) {
   return escapeHtml(markdown)
-    .replace(/!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)/g, (_, alt, url, title) => {
-      if (!isSafeUrl(url)) return '';
-      const titleAttribute = title ? ` title="${escapeAttribute(title)}"` : '';
-      return `<img src="${escapeAttribute(url)}" alt="${escapeAttribute(alt)}"${titleAttribute} />`;
-    })
+    .replace(/!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)/g, '')
     .replace(/\[([^\]]+)\]\((\S+?)(?:\s+"([^"]*)")?\)/g, (_, text, url) => {
       if (!isSafeUrl(url)) return text;
       return `<a href="${escapeAttribute(url)}">${text}</a>`;
@@ -40,6 +36,10 @@ function renderTextBlock(markdown: string) {
   };
 
   for (const line of markdown.split('\n')) {
+    if (/^!\[[^\]]*\]\(\S+?(?:\s+"[^"]*")?\)$/.test(line.trim())) {
+      continue;
+    }
+
     if (line.startsWith('- ')) {
       if (!inList) {
         output.push('<ul>');

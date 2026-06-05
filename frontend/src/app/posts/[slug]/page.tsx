@@ -60,11 +60,11 @@ export default async function PostDetailPage({
             ))}
           </div>
           {post.coverImage && (
-            <div className="mt-8 overflow-hidden rounded border border-border bg-secondary">
+            <div className="mt-6 w-56 overflow-hidden rounded border border-border bg-secondary sm:w-72">
               <img
                 src={post.coverImage}
                 alt={post.title}
-                className="aspect-video w-full object-cover"
+                className="h-32 w-full object-cover sm:h-40"
               />
             </div>
           )}
