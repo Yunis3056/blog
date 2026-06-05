@@ -49,11 +49,16 @@ Thumbs.db
 backend/uploads/*
 !backend/uploads/.gitkeep
 
+# Runtime persistence
+!backend/logs/
+backend/logs/*
+!backend/logs/.gitkeep
+!backups/
+backups/*
+!backups/.gitkeep
+
 # Docker
 docker-compose.override.yml
-
-# Prisma
-backend/prisma/migrations/
 
 # Cache
 .cache/

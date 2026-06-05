@@ -89,17 +89,19 @@ npm run dev
 ```bash
 # 配置环境变量
 cp .env.example .env
-# 编辑 .env 文件
+# 编辑 .env 文件，至少修改 DB_PASSWORD、JWT_SECRET、JWT_REFRESH_SECRET、ADMIN_PASSWORD
 
-# 启动所有服务
-docker-compose up -d
-
-# 初始化数据库
-docker-compose exec backend npx prisma migrate deploy
-docker-compose exec backend npx prisma db seed
+# 一条命令构建并启动所有服务
+docker compose up -d --build
 ```
 
-访问 http://your-domain.com
+也可以使用封装脚本：
+
+```bash
+./start.sh
+```
+
+后端容器启动时会自动执行 `prisma migrate deploy` 和幂等种子数据。访问 http://localhost
 
 ## 📁 项目结构
 
@@ -109,6 +111,7 @@ blog/
 ├── backend/            # NestJS 后端应用
 ├── nginx/              # Nginx 配置
 ├── scripts/            # 部署脚本
+├── backups/            # 数据库备份目录（持久化）
 ├── docker-compose.yml  # Docker 编排
 └── README.md
 ```
@@ -147,11 +150,17 @@ npm run lint           # 代码检查
 
 ### Docker
 ```bash
-docker-compose up -d              # 启动所有服务
-docker-compose down               # 停止所有服务
-docker-compose logs -f [service]  # 查看日志
-docker-compose restart [service]  # 重启服务
+docker compose up -d --build       # 一条命令构建并启动所有服务
+docker compose down                # 停止所有服务，不删除数据卷
+docker compose logs -f [service]   # 查看日志
+docker compose restart [service]   # 重启服务
 ```
+
+持久化数据：
+- PostgreSQL：Docker 命名卷 `postgres_data`
+- 上传文件：`backend/uploads`
+- 后端日志：`backend/logs`
+- 备份目录：`backups`
 
 ## 🔧 配置说明
 
@@ -180,10 +189,10 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ### 手动备份
 ```bash
 # 备份数据库
-docker-compose exec postgres pg_dump -U blog_user blog > backup_$(date +%Y%m%d).sql
+docker compose exec postgres pg_dump -U blog_user blog > backups/backup_$(date +%Y%m%d).sql
 
 # 恢复数据库
-docker-compose exec -T postgres psql -U blog_user blog < backup_20260605.sql
+docker compose exec -T postgres psql -U blog_user blog < backups/backup_20260605.sql
 ```
 
 ### 自动备份

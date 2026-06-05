@@ -1,6 +1,11 @@
 import axios from 'axios';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+const rawApiUrl = process.env.NEXT_PUBLIC_API_URL || '/api';
+const normalizedApiUrl = rawApiUrl.replace(/\/$/, '');
+const API_URL =
+  normalizedApiUrl === '/api' || normalizedApiUrl.endsWith('/api')
+    ? normalizedApiUrl
+    : `${normalizedApiUrl}/api`;
 
 export const api = axios.create({
   baseURL: API_URL,
@@ -43,7 +48,7 @@ api.interceptors.response.use(
         // 尝试刷新 token
         const refreshToken = localStorage.getItem('refresh_token');
         if (refreshToken) {
-          const { data } = await axios.post(`${API_URL}/api/auth/refresh`, {
+          const { data } = await axios.post(`${API_URL}/auth/refresh`, {
             refresh_token: refreshToken,
           });
 
