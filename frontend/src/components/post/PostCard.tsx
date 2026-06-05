@@ -52,6 +52,8 @@ export function PostCard({ post }: { post: Post }) {
             <img
               src={post.coverImage}
               alt={post.title}
+              loading="lazy"
+              decoding="async"
               className="h-full w-full object-cover transition duration-200 hover:scale-[1.03]"
             />
           </Link>

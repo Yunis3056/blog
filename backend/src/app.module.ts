@@ -7,6 +7,8 @@ import { PostsModule } from './modules/posts/posts.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { TagsModule } from './modules/tags/tags.module';
 import { MediaModule } from './modules/media/media.module';
+import { RssModule } from './modules/rss/rss.module';
+import { SitemapModule } from './modules/sitemap/sitemap.module';
 
 @Module({
   imports: [
@@ -21,6 +23,8 @@ import { MediaModule } from './modules/media/media.module';
     CategoriesModule,
     TagsModule,
     MediaModule,
+    RssModule,
+    SitemapModule,
   ],
 })
 export class AppModule {}

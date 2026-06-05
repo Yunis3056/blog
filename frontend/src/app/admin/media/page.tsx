@@ -91,6 +91,8 @@ export default function AdminMediaPage() {
               <img
                 src={item.url}
                 alt={item.alt || item.originalName}
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover"
               />
             </div>

@@ -1,7 +1,10 @@
 import Link from 'next/link';
 import { PostCard } from '@/components/post/PostCard';
 import { fetchApi } from '@/lib/server-api';
+import { SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 import type { Category, PaginatedResponse, Post, Tag } from '@/types';
+
+export const dynamic = 'force-dynamic';
 
 export default async function Home() {
   const [posts, categories, tags] = await Promise.all([
@@ -18,9 +21,9 @@ export default async function Home() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 lg:grid-cols-[1fr_280px]">
         <section>
           <div className="mb-8 border-b border-border pb-6">
-            <h1 className="text-4xl font-bold">个人博客</h1>
+            <h1 className="text-4xl font-bold">{SITE_NAME}</h1>
             <p className="mt-3 text-muted-foreground">
-              记录技术、生活和持续学习的文章。
+              {SITE_DESCRIPTION}
             </p>
             <form className="mt-6 flex flex-col gap-3 sm:flex-row" action="/search">
               <input
@@ -49,14 +52,22 @@ export default async function Home() {
         <aside className="space-y-8">
           <div>
             <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-              管理
+              入口
             </h2>
-            <Link
-              href="/login"
-              className="inline-flex rounded bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
-            >
-              管理员登录
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/archive"
+                className="inline-flex rounded border border-border px-4 py-2 text-sm font-medium"
+              >
+                文章归档
+              </Link>
+              <Link
+                href="/login"
+                className="inline-flex rounded bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+              >
+                管理员登录
+              </Link>
+            </div>
           </div>
 
           <div>

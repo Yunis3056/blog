@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { useAuthStore } from '@/store/auth';
 
 const navItems = [
@@ -56,6 +57,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <span className="text-sm text-muted-foreground">
               {user?.username}
             </span>
+            <ThemeToggle />
             <button
               onClick={() => {
                 clearAuth();

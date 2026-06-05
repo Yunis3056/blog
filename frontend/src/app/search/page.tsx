@@ -1,7 +1,21 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { PostCard } from '@/components/post/PostCard';
 import { fetchApi } from '@/lib/server-api';
+import { absoluteUrl, SITE_NAME } from '@/lib/site';
 import type { PaginatedResponse, Post } from '@/types';
+
+export const metadata: Metadata = {
+  title: '搜索',
+  description: `搜索 ${SITE_NAME} 的文章`,
+  alternates: {
+    canonical: absoluteUrl('/search'),
+  },
+  robots: {
+    index: false,
+    follow: true,
+  },
+};
 
 export default async function SearchPage({
   searchParams,

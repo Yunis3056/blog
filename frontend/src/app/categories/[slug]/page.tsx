@@ -1,18 +1,57 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PostCard } from '@/components/post/PostCard';
 import { fetchApi } from '@/lib/server-api';
+import { absoluteUrl, SITE_NAME } from '@/lib/site';
 import type { Category, Post } from '@/types';
 
 interface CategoryWithPosts extends Category {
   posts: Post[];
 }
 
+interface CategoryPageProps {
+  params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: CategoryPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const category = await fetchApi<CategoryWithPosts>(`/categories/${slug}`).catch(
+    () => null,
+  );
+
+  if (!category) {
+    return {
+      title: '分类不存在',
+      robots: { index: false },
+    };
+  }
+
+  return {
+    title: category.name,
+    description: category.description || `${SITE_NAME} 中 ${category.name} 分类下的文章`,
+    alternates: {
+      canonical: absoluteUrl(`/categories/${category.slug}`),
+    },
+    openGraph: {
+      title: category.name,
+      description: category.description || `${SITE_NAME} 中 ${category.name} 分类下的文章`,
+      url: absoluteUrl(`/categories/${category.slug}`),
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary',
+      title: category.name,
+      description: category.description || `${SITE_NAME} 中 ${category.name} 分类下的文章`,
+    },
+  };
+}
+
 export default async function CategoryPage({
   params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+}: CategoryPageProps) {
   const { slug } = await params;
   const category = await fetchApi<CategoryWithPosts>(`/categories/${slug}`).catch(
     () => null,

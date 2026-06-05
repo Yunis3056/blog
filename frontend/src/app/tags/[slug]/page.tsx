@@ -1,18 +1,57 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PostCard } from '@/components/post/PostCard';
 import { fetchApi } from '@/lib/server-api';
+import { absoluteUrl, SITE_NAME } from '@/lib/site';
 import type { Post, Tag } from '@/types';
 
 interface TagWithPosts extends Tag {
   posts: Post[];
 }
 
+interface TagPageProps {
+  params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: TagPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const tag = await fetchApi<TagWithPosts>(`/tags/${slug}`).catch(() => null);
+
+  if (!tag) {
+    return {
+      title: '标签不存在',
+      robots: { index: false },
+    };
+  }
+
+  const description = `${SITE_NAME} 中 #${tag.name} 标签下的文章`;
+
+  return {
+    title: `#${tag.name}`,
+    description,
+    alternates: {
+      canonical: absoluteUrl(`/tags/${tag.slug}`),
+    },
+    openGraph: {
+      title: `#${tag.name}`,
+      description,
+      url: absoluteUrl(`/tags/${tag.slug}`),
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary',
+      title: `#${tag.name}`,
+      description,
+    },
+  };
+}
+
 export default async function TagPage({
   params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+}: TagPageProps) {
   const { slug } = await params;
   const tag = await fetchApi<TagWithPosts>(`/tags/${slug}`).catch(() => null);
 
